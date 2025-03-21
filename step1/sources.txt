@@ -1,0 +1,8 @@
+Pour run une commande depuis le .yaml:
+https://stackoverflow.com/questions/70293194/chain-multiple-arguments-args-in-kubernetes
+
+Pas encore utilisée, peut aider à comprendre les volumeMounts:
+https://stackoverflow.com/questions/69793624/mountpath-property-in-the-volume-kubernetes
+
+Tippecanoe
+https://github.com/felt/tippecanoe

@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-companies-march-2025-geojson
+  namespace: group3
+spec:
+  template:
+    spec:
+      containers:
+      - name: gdg3
+        image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/geojson-downloader-group3:v1
+        command:
+          - bash
+          - -c
+        args:
+          - wget -O companies-march-2025.geojson https://dataworks.calderdale.gov.uk/download/emg4m/62p/companies-march-2025.geojson;
+        imagePullPolicy: Always
+        volumeMounts:
+        - name: fuse-gis-group3
+          mountPath: /fuse-gis-group3
+      volumes:
+      - name: fuse-gis-group3
+        persistentVolumeClaim:
+          claimName: fuse-gis-group3
+      restartPolicy: OnFailure

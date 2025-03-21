@@ -1,0 +1,4 @@
+docker build . -f Dockerfile2 --platform linux/amd64 -t europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
+
+docker push europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
+

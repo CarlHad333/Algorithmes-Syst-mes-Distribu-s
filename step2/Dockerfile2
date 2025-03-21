@@ -1,0 +1,14 @@
+FROM ubuntu
+RUN mkdir -p /transformation
+RUN apt-get update
+RUN apt-get install -y wget
+RUN apt-get install -y build-essential
+
+RUN wget -O tippecanoe.zip https://github.com/felt/tippecanoe/archive/refs/tags/2.75.1.zip
+RUN apt-get install -y unzip
+RUN unzip tippecanoe.zip
+
+RUN apt-get install libsqlite3-dev
+RUN apt-get install zlib1g-dev
+
+RUN cd tippecanoe-2.75.1 && make -j && make install

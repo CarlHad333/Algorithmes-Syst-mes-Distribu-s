@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: transform-file
+  namespace: group3
+spec:
+  template:
+    spec:
+      containers:
+      - name: tg3
+        image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
+        command:
+          - bash
+          - -c
+        args:
+          - tippecanoe -r1 --read-parallel --drop-densest-as-needed --extend-zooms-if-still-dropping -zg -o /fuse-gis-group3/transformation/companies-march-2025.mbtiles --force -l /fuse-gis-group3/extraction/companies-march-2025.geojson
+        imagePullPolicy: Always
+        volumeMounts:
+        - name: fuse-gis-group3
+          mountPath: /fuse-gis-group3
+      volumes:
+      - name: fuse-gis-group3
+        persistentVolumeClaim:
+          claimName: fuse-gis-group3
+      restartPolicy: OnFailure
