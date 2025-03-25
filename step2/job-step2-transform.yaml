@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: transform-file
+  name: transform-file-nathael
   namespace: group3
 spec:
   template:
@@ -13,10 +13,17 @@ spec:
       - name: tg3
         image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
         command:
-          - bash
-          - -c
+          - /usr/local/bin/tippecanoe
         args:
-          - tippecanoe -r1 --read-parallel --drop-densest-as-needed --extend-zooms-if-still-dropping -zg -o /mount_path/transformation/companies-march-2025.mbtiles --force -l /mount_path/extraction/companies-march-2025.geojson
+          - -r1 
+          - --drop-densest-as-needed 
+          - -z13 
+          - --maximum-tile-bytes=2000000 
+          - --maximum-tile-features=600000 
+          - -pg 
+          - --output=/mount_path/transformation/companies-march-2025-group3.mbtiles 
+          - --force 
+          - /mount_path/extraction/companies-march-2025.geojson
         imagePullPolicy: Always
         volumeMounts:
           - name: gis-data
