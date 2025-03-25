@@ -6,20 +6,25 @@ metadata:
 spec:
   template:
     spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
       containers:
-      - name: gdg3
-        image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/geojson-downloader-group3:v1
+      - name: downloader
+        image: curlimages/curl:latest
+        imagePullPolicy: Always
         command:
-          - bash
+          - sh
           - -c
         args:
-          - wget -O companies-march-2025.geojson https://dataworks.calderdale.gov.uk/download/emg4m/62p/companies-march-2025.geojson;
-        imagePullPolicy: Always
+          - |
+            mkdir -p /mount_path/extraction && \
+            curl -L -o /mount_path/extraction/companies-march-2025.geojson https://dataworks.calderdale.gov.uk/download/emg4m/62p/companies-march-2025.geojson
         volumeMounts:
-        - name: fuse-gis-group3
-          mountPath: /fuse-gis-group3
+          - name: gis-data
+            mountPath: /mount_path
       volumes:
-      - name: fuse-gis-group3
+      - name: gis-data
         persistentVolumeClaim:
-          claimName: fuse-gis-group3
+          claimName: gis-pvc
       restartPolicy: OnFailure
