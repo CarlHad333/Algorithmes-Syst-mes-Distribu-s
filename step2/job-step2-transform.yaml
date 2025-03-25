@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: transform-file-nathael
+  name: transform-file
   namespace: group3
 spec:
   template:
@@ -16,11 +16,10 @@ spec:
           - /usr/local/bin/tippecanoe
         args:
           - -r1 
+          - --read-parallel
           - --drop-densest-as-needed 
-          - -z13 
-          - --maximum-tile-bytes=2000000 
-          - --maximum-tile-features=600000 
-          - -pg 
+          - --extend-zooms-if-still-dropping
+          - -zg
           - --output=/mount_path/transformation/companies-march-2025-group3.mbtiles 
           - --force 
           - /mount_path/extraction/companies-march-2025.geojson
