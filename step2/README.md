@@ -31,4 +31,4 @@ Similarly to step 1:
 - The ```-n group3``` option in the command was used to create the job within our group's namespace.
 - In the yaml file, we set the ```imagePullPolicy``` to always to solve some errors we faced early on (back when we worked with our own docker image on this step) where the image couldn't be pulled.
 - In the yaml file, we specified a ```securityContext``` as per the instructions.
-- In the yaml file, we specified a volume linked to the ```gis-pvc``` persistent volume claim, named```gis-data``` and mounted on the ```/mount_path``` path, as per the instructions.
+- In the yaml file, we specified a volume linked to the ```gis-pvc``` persistent volume claim, named ```gis-data``` and mounted on the ```/mount_path``` path, as per the instructions.

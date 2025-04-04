@@ -1,3 +1,15 @@
 # Step 3: Argo workflow 
-To create the required argo workflow template for this step, we wrote the ```argo-workflow-template-step3-group3-.yaml``` file located at the root of this folder. A few things to note about it:
-- TODO
+
+## Workflow template
+To create the required argo workflow template for this step, we wrote the ```argo-workflow-template-step3-group3.yaml``` file located at the root of this folder. It contains the 3 following job templates:
+- ```download-geojson```, which is identical to the job we wrote for step 1 except that it takes two input parameters: a url path and a filename without extension. It downloads the geojson file with the input filename found at the input url path, and saves it under the same filename within the ```extraction``` folder in the mounted volume.
+- ```transform-mbtiles```, which is identical to the job we wrote for step 2 except that it takes one input parameter: a filename without extension. It searches the ```extraction``` folder for a geojson file with the input filename, and runs the step 2 ```tippecanoe``` command to transform it into an mbtiles file with the same filename (with "-group3" appended) within the ```transformation``` folder in the mounted volume.
+- ```step3```, which acts as the default entrypoint of the workflow and simply runs ```download-geojson``` and ```transform-mbtiles``` in sequence with the right input parameters. ```step3``` itself takes two input parameters: a url path and a filename without extension, which it transfers to ```download-geojson``` and ```transform-mbtiles```. 
+
+Notice that the workflow template itself takes two arguments which are the default values for ```step3```'s input parameters. This was done purposefully instead of having ```step3``` feed the workflow template's arguments directly to ```download-geojson``` and ```transform-mbtiles```: that way, ```step3``` will be reusable later on by simply removing the default values for its input parameters. We did not stick to the instructions, which requested only a single argument corresponding to the full url of the geojson file, as doing so would have prevented ```transform-mbtiles``` from saving the transformed file under the same name (with "-group3" appended) as the geojson file.
+
+Upon writing the ```argo-workflow-template-step3-group3.yaml``` file, we uploaded it on the argo UI by following the steps below:
+- We opened the "Worflow Templates" window by clicking on its icon on the gray vertical bar on the left of the screen (second icon from the top).
+- We clicked on the gray "CREATE NEW WORKFLOW TEMPLATE" button in the top-left corner, then clicked the "UPLOAD FILE" button at the top and uploaded ```argo-workflow-template-step3-group3.yaml```, then clicked the "CREATE" button at the top.
+
+This process redirected us directly to the newly created workflow template's window, from which we could instanciate it (with its default entrypoint and arguments) to create a workflow by clicking the "SUBMIT" button in the top-left corner.
