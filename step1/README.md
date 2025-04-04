@@ -27,4 +27,4 @@ A few things to note:
 - In the yaml file, we set the ```imagePullPolicy``` to always to solve some errors we faced early on (back when we worked with our own docker image on this step) where the image couldn't be pulled.
 - In the yaml file, our syntax for the ```command``` was inspired from the first answer on [this stackoverflow page](https://stackoverflow.com/questions/70293194/chain-multiple-arguments-args-in-kubernetes). The command creates the ```extraction``` folder, then runs a ```curl``` command to download the geojson file in it.
 - In the yaml file, we specified a ```securityContext``` as per the instructions.
-- In the yaml file, we specified a volume linked to the ```gis-pvc``` persistent volume claim, named```gis-data``` and mounted on the ```/mount_path``` path, as per the instructions.
+- In the yaml file, we specified a volume linked to the ```gis-pvc``` persistent volume claim, named ```gis-data``` and mounted on the ```/mount_path``` path, as per the instructions.

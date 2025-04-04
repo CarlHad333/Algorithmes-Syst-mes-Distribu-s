@@ -1,3 +1,13 @@
 # Step 4: Map / reduce
-To create the required argo workflow template for this step, we wrote the ```argo-workflow-template-step4-group3-.yaml``` file located at the root of this folder. A few things to note about it:
-- TODO
+To create the required argo workflow template for this step, we wrote the ```argo-workflow-template-step4-group3-parallel4.yaml``` file located at the root of this folder. It contains the following job templates:
+- The 3 job templates from the ```argo-workflow-template-step3-group3.yaml``` file used in step 3 (```download-geojson```, ```transform-mbtiles``` and ```step3```), copied and pasted exactly except for the following minor changes: the default values of ```step3```'s input parameters were removed (to allow its generic use here) and ```transform-mbtiles``` doesn't append "-group3" to the transformed file's filename anymore. ```step3``` corresponds to the "map" step of a map-reduce workflow.
+- ```reduce-task```, which searches the ```transformation``` folder for mbtiles files and runs a ```tile-join``` command on them. Running a ```tile-join``` command requires the use of a container with ```tippecanoe``` installed, so we reused the ```tippecanoe``` Docker image we created during step 2. Similarly to ```download-geojson``` and ```transform-mbtiles```, ```reduce-task``` uses a ```securityContext``` as instructed and uses the ```gis-data``` mounted volume. ```reduce-task``` corresponds to the "reduce" step of a map-reduce workflow.
+- ```step4```, which acts as the default entrypoint of the workflow and simply runs ```step3``` as many times as necessary and with the right input parameters (from the workflow template's arguments) before running ```reduce-task``` once.
+
+The workflow template itself takes two arguments: a url path and a list of filenames without extension. In ```step4```'s definition, using the ```withParam``` keyword allows to loop through the list of filenames to run one instance of ```step3``` for each filename (writing ```{{item}}``` as the filename input parameter of ```step3``` corresponds to passing it one of the filenames). In addition, using the ```parallelism``` keyword in the workflow template's specification allows to set the number of parallel branches (currently 4, as instructed).
+
+Upon writing the ```argo-workflow-template-step4-group3-parallel4.yaml``` file, we uploaded it on the argo UI by following the same process as for step 3:
+- We opened the "Worflow Templates" window by clicking on its icon on the gray vertical bar on the left of the screen (second icon from the top).
+- We clicked on the gray "CREATE NEW WORKFLOW TEMPLATE" button in the top-left corner, then clicked the "UPLOAD FILE" button at the top and uploaded ```argo-workflow-template-step4-group3-parallel4.yaml```, then clicked the "CREATE" button at the top.
+
+This process redirected us directly to the newly created workflow template's window, from which we could instanciate it (with its default entrypoint and arguments) to create a workflow by clicking the "SUBMIT" button in the top-left corner.
