@@ -4,39 +4,54 @@ metadata:
   name: argo-workflow-template-step3-group3
   namespace: group3
 spec:
-  entrypoint: argo
+  entrypoint: step3
   arguments:
     parameters:
       - name: filename
-        value: "companies-march-2025.geojson"
+        value: "companies-march-2025"
       - name: url
         value: "https://dataworks.calderdale.gov.uk/download/emg4m/62p/"
   volumes:
   - name: gis-data
     persistentVolumeClaim:
       claimName: gis-pvc
-  templates:
-  - name: argo
-    steps:
-    - - name: download-geojson
-        template: download-geojson
-    - - name: transform-mbtiles
-        template: transform-mbtiles
 
-  - name: download-geojson
+  templates:
+  - name: step3
     inputs:
       parameters:
         - name: filename
           value: "{{workflow.parameters.filename}}"
         - name: url
           value: "{{workflow.parameters.url}}"
+    steps:
+    - - name: download-geojson
+        template: download-geojson
+        arguments:
+          parameters:
+          - name: filename
+            value: "{{inputs.parameters.filename}}"
+          - name: url
+            value: "{{inputs.parameters.url}}"
+    - - name: transform-mbtiles
+        template: transform-mbtiles
+        arguments:
+          parameters:
+          - name: filename
+            value: "{{inputs.parameters.filename}}"
+
+  - name: download-geojson
+    inputs:
+      parameters:
+        - name: filename
+        - name: url
     container:
       image: curlimages/curl:latest
       command: [sh, -c]
       args:
         - |
           mkdir -p /mount_path/extraction && \
-          curl -L -o /mount_path/extraction/{{inputs.parameters.filename}} {{inputs.parameters.url}}{{inputs.parameters.filename}}
+          curl -L -o /mount_path/extraction/{{inputs.parameters.filename}}.geojson {{inputs.parameters.url}}{{inputs.parameters.filename}}.geojson
       volumeMounts:
       - name: gis-data
         mountPath: /mount_path
@@ -48,7 +63,6 @@ spec:
     inputs:
       parameters:
         - name: filename
-          value: "{{workflow.parameters.filename}}"
     container:
       image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
       command: ["/usr/local/bin/tippecanoe"]
@@ -58,9 +72,9 @@ spec:
         - --drop-densest-as-needed
         - --extend-zooms-if-still-dropping
         - -zg
-        - --output=/mount_path/transformation/companies-march-2025-group3-v2.mbtiles
+        - --output=/mount_path/transformation/{{inputs.parameters.filename}}-group3.mbtiles
         - --force
-        - /mount_path/extraction/{{inputs.parameters.filename}}
+        - /mount_path/extraction/{{inputs.parameters.filename}}.geojson
       volumeMounts:
       - name: gis-data
         mountPath: /mount_path

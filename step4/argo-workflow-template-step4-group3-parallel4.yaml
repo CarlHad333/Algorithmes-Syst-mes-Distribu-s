@@ -1,0 +1,125 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: argo-workflow-template-step4-group3-parallel4
+  namespace: group3
+spec:
+  entrypoint: step4
+  arguments:
+    parameters:
+      - name: filenames
+        value: |
+          [
+            "data_xaaaa",
+            "data_xaaab",
+            "data_xaaac",
+            "data_xaaad",
+            "data_xaaae",
+            "data_xaaaf",
+            "data_xaaag",
+            "data_xaaah",
+            "data_xaaai",
+            "data_xaaaj",
+            "data_xaaak",
+            "data_xaaal"
+          ]
+      - name: url
+        value: "https://map.cs2025.app/"
+  parallelism: 4
+  volumes:
+  - name: gis-data
+    persistentVolumeClaim:
+      claimName: gis-pvc
+
+  templates:
+  - name: step4
+    steps:
+    - - name: map-task
+        template: step3
+        arguments:
+          parameters:
+            - name: filename
+              value: "{{item}}"
+            - name: url
+              value: "{{workflow.parameters.url}}"
+        withParam: "{{workflow.parameters.filenames}}"
+    - - name: reduce-task
+        template: reduce-task
+  
+  - name: reduce-task
+    container:
+      image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
+      command: [sh, -c]
+      args:
+        - |
+          cd /mount_path/transformation
+          tile-join --force -o /mount_path/transformation/tileset-group3.mbtiles data_*.mbtiles
+      volumeMounts:
+      - name: gis-data
+        mountPath: /mount_path
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+
+  - name: step3
+    inputs:
+      parameters:
+        - name: filename
+        - name: url
+    steps:
+    - - name: download-geojson
+        template: download-geojson
+        arguments:
+          parameters:
+          - name: filename
+            value: "{{inputs.parameters.filename}}"
+          - name: url
+            value: "{{inputs.parameters.url}}"
+    - - name: transform-mbtiles
+        template: transform-mbtiles
+        arguments:
+          parameters:
+          - name: filename
+            value: "{{inputs.parameters.filename}}"
+
+  - name: download-geojson
+    inputs:
+      parameters:
+        - name: filename
+        - name: url
+    container:
+      image: curlimages/curl:latest
+      command: [sh, -c]
+      args:
+        - |
+          mkdir -p /mount_path/extraction && \
+          curl -L -o /mount_path/extraction/{{inputs.parameters.filename}}.geojson {{inputs.parameters.url}}{{inputs.parameters.filename}}.geojson
+      volumeMounts:
+      - name: gis-data
+        mountPath: /mount_path
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+
+  - name: transform-mbtiles
+    inputs:
+      parameters:
+        - name: filename
+    container:
+      image: europe-west1-docker.pkg.dev/mptc-external-1/cs2025/tippecanoe-group3:v1
+      command: ["/usr/local/bin/tippecanoe"]
+      args:
+        - -r1
+        - --read-parallel
+        - --drop-densest-as-needed
+        - --extend-zooms-if-still-dropping
+        - -zg
+        - --output=/mount_path/transformation/{{inputs.parameters.filename}}.mbtiles
+        - --force
+        - /mount_path/extraction/{{inputs.parameters.filename}}.geojson
+      volumeMounts:
+      - name: gis-data
+        mountPath: /mount_path
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
