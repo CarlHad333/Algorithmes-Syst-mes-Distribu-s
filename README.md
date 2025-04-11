@@ -1,5 +1,11 @@
 # Lab - ETL workflow for geospatial data
 
+## Group 3
+Members:
+- MAAFA Ilias
+- HADDAD Carl
+- DANESI Nathaël
+
 ## Repo structure
 
 Each step of the lab is associated to a separate folder at the root of this repo where we store, among other things:
